@@ -1,0 +1,27 @@
+# AutoLabRelay / 实验室科研自动回传
+
+## English
+
+A KSP 1.12.5 plugin for Career and Science games with Background Resource Processing (BRP, built against 0.3.4). Install BRP separately, merge the release GameData folder and restart KSP. Remove GameData/AutoLabRelay to uninstall. Back up your save before first use. Avoid running another lab auto-transmitter alongside it.
+
+The flask and arrow button in Flight, Map, Tracking Station and Space Center shows lab stock, stopped research and transfer status. The panel is in Simplified Chinese. The left switch controls all transfers and the right switch enables unloaded vessels. Settings are shared across saves in PluginData/settings.cfg. Default threshold is 50 science. Presets range from 1 to 500. Active research still needs crew, data and power.
+
+Every five real seconds the plugin checks stock ModuleScienceLab / ModuleScienceConverter pairs. Loaded labs use live state. Unloaded labs require BRPScience, a matching persistent module ID and a consistent snapshot. Each eligible lab transfers up to 100 whole points at once, preserving the fraction. The plugin checks the home route when CommNet is enabled, avoids busy transmitters and requires an external stock transmitter. Unloaded antenna availability uses the saved canComm flag and prefab packet costs. One science point counts as one data unit. Full packets are billed with a 10% EC reserve. Batches can shrink to fit the power budget. Science is credited via ResearchAndDevelopment with ScienceTransmission, without a timed radio queue. Mods relying on stock transmission callbacks or custom radio protocols may behave differently.
+
+Build on Windows via Source/build.ps1 -Game <KSP directory>. Run Tests/test.ps1 for offline simulation. Compiled against KSP and BRP and tested with simulated vessels. Live flight, scene changes and high warp are pending verification.
+
+## 简体中文
+
+适用于 KSP 1.12.5 的生涯与科研模式，依赖单独安装的 Background Resource Processing，编译基准为 0.3.4。先备份存档，将发布包里的 GameData 合并进游戏目录，重启游戏。卸载时移除 GameData/AutoLabRelay。请勿同时启用其他实验室自动回传插件。
+
+在飞行、地图、追踪站或航天中心点击烧瓶与上箭头图标。左侧总开关控制全部回传，右侧开关控制未加载载具。默认两项均开启，阈值 50 点，可选 1、10、50、100、250、500。阈值超过实验室容量时以容量为准。设置自动保存在 PluginData/settings.cfg，对全部存档生效。
+
+每 5 秒检查一次，每个实验室每批最多回传 100 个整数科研点，保留小数和原始实验数据。检查外置天线、手动传输占用和可用电量，启用 CommNet 时还需连通母星。按天线整包计费，保留 10% 可用电池容量，电量紧张时缩小批次。未加载载具依赖 BRP 库存、存档天线状态和预制件参数。采用即时结算，不模拟发送时长，依赖原版发射事件的扩展可能无法感知。
+
+支持使用原版实验室模块的 MPL-LG-2、SSPX PXL-2 和 HT-240-L。停研时可发送已有成果，插件不自动开工或添加实验数据。已通过编译及离线模拟，实际游戏中的高速时间加速和场景切换仍待验证。
+
+## Downloads / 下载
+
+| Version | SHA-256 |
+| --- | --- |
+| [v1.0.0 ZIP](https://github.com/starmatch666-droid/AutoLabRelay/releases/download/v1.0.0/AutoLabRelay-v1.0.0.zip) | 15bbfd34600d78f99b06ef3aec7a45db3a36f6555f821164e29d6ecc7d440b03 |

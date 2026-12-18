@@ -1,0 +1,5 @@
+*.dll
+*.exe
+*.pdb
+*.zip
+GameData/AutoLabRelay/PluginData/

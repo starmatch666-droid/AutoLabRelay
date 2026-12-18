@@ -6,7 +6,7 @@ namespace AutoLabRelay {
 public sealed partial class Relay {
     ApplicationLauncherButton button;
     Texture2D icon;
-    bool visible,hidden;
+    bool visible,hidden,showTypes;
     Rect rect=new Rect(45,100,462,337);
     Vector2 scroll;
     string path,notice="";
@@ -26,7 +26,7 @@ public sealed partial class Relay {
         next=Time.realtimeSinceStartup+6;
         GameEvents.onHideUI.Add(Hide);
         GameEvents.onShowUI.Add(Show);
-        Debug.Log("[AutoLabRelay] 1.0 loaded "+HighLogic.LoadedScene);
+        Debug.Log("[AutoLabRelay] 1.1 loaded "+HighLogic.LoadedScene);
     }
     void Hide(){hidden=true;Unlock();}
     void Show(){hidden=false;}
@@ -84,11 +84,17 @@ public sealed partial class Relay {
             if(GUI.Button(new Rect(153+i*49,75,47,29),options[i].ToString())){threshold=options[i];Save();}
             GUI.backgroundColor=old;
         }
-        GUI.Label(new Rect(18,111,430,25),"每批最多 100 点   ·   保留 10% 电量   ·   每 5 秒检查");
+        GUI.Label(new Rect(18,111,300,25),showTypes?"已识别实验室  ·  科研点容量":"每批 ≤100 点  ·  保留 10% 电量  ·  5 秒");
+        if(GUI.Button(new Rect(324,107,121,28),showTypes?"返回载具":"型号 ("+catalog.Count+")")){
+            showTypes=!showTypes;scroll=Vector2.zero;
+        }
         GUI.Box(new Rect(13,139,434,140),"");
-        scroll=GUI.BeginScrollView(new Rect(17,142,426,132),scroll,new Rect(0,0,400,Math.Max(132,rows.Count*30)));
-        if(rows.Count==0)GUI.Label(new Rect(7,10,385,30),"等待实验室数据…");
-        for(int i=0;i<rows.Count;i++)GUI.Label(new Rect(6,i*30,394,29),rows[i]);
+        var list=showTypes?catalog:rows;
+        int height=showTypes?36:63;
+        scroll=GUI.BeginScrollView(new Rect(17,142,426,132),scroll,new Rect(0,0,400,Math.Max(132,list.Count*height)));
+        if(list.Count==0)GUI.Label(new Rect(7,10,385,30),"等待实验室数据…");
+        var line=new GUIStyle(GUI.skin.label){wordWrap=true,fontSize=14};
+        for(int i=0;i<list.Count;i++)GUI.Label(new Rect(6,i*height,394,height),list[i],line);
         GUI.EndScrollView();
         GUI.Label(new Rect(18,285,426,45),notice!=""?notice:last!=""?"上次  "+last:"只回传已产出的科研点，实验数据留在舱内。");
         GUI.DragWindow(new Rect(0,0,414,30));

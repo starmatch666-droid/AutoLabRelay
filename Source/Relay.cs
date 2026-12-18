@@ -5,9 +5,9 @@ using System.Linq;
 using BackgroundResourceProcessing;
 using UnityEngine;
 using CommNet;
-[assembly: KSPAssembly("AutoLabRelay",1,0)]
+[assembly: KSPAssembly("AutoLabRelay",1,1)]
 [assembly: KSPAssemblyDependency("BackgroundResourceProcessing",0,3)]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 namespace AutoLabRelay {
 [KSPAddon(KSPAddon.Startup.AllGameScenes,false)]
 public sealed partial class Relay:MonoBehaviour {
@@ -26,6 +26,7 @@ public sealed partial class Relay:MonoBehaviour {
         if(!Scene()||HighLogic.CurrentGame==null||HighLogic.CurrentGame.Mode==Game.Modes.SANDBOX||ResearchAndDevelopment.Instance==null||(HighLogic.LoadedSceneIsFlight&&!FlightGlobals.ready)||FlightGlobals.fetch==null||Time.timeScale==0)return;
         if(Time.realtimeSinceStartup<next)return;
         next=Time.realtimeSinceStartup+5;
+        Discover();
         rows.Clear();
         foreach(var v in FlightGlobals.Vessels.ToArray()){
             if(!v||v.state==Vessel.State.DEAD||v.vesselType==VesselType.Debris||v.vesselType==VesselType.EVA)continue;
@@ -35,6 +36,28 @@ public sealed partial class Relay:MonoBehaviour {
             }
         }
     }
+    // Discover subclasses from actual loaded prefabs, never from part titles.
+    readonly HashSet<string> labTypes=new HashSet<string>{Lab};
+    readonly HashSet<string> converterTypes=new HashSet<string>{"ModuleScienceConverter"};
+    readonly List<string> catalog=new List<string>();
+    void Discover(){
+        if(catalog.Count!=0||PartLoader.LoadedPartsList==null)return;
+        foreach(var item in PartLoader.LoadedPartsList){
+            if(item==null||!item.partPrefab)continue;
+            var labs=item.partPrefab.FindModulesImplementing<ModuleScienceLab>();
+            if(labs.Count==0)continue;
+            var converters=item.partPrefab.FindModulesImplementing<ModuleScienceConverter>();
+            if(converters.Count==0)continue;
+            foreach(var l in labs)labTypes.Add(l.GetType().Name);
+            foreach(var c in converters)converterTypes.Add(c.GetType().Name);
+            catalog.Add(item.title+"  ·  "+converters[0].scienceCap);
+        }
+        catalog.Sort(StringComparer.Ordinal);
+        Debug.Log("[AutoLabRelay] compatible lab prefabs: "+catalog.Count);
+    }
+    static string Label(AvailablePart part,double stored,double cap,bool active){
+        return (part==null?"实验室":part.title)+"   "+stored.ToString("0.0")+"/"+cap.ToString("0")+(active?"  ":" · 停研  ");
+    }
     void Check(Vessel v){
         if(v.loaded){
             if(v.parts==null||v.parts.Count==0)return;
@@ -42,7 +65,7 @@ public sealed partial class Relay:MonoBehaviour {
             if(labs.Count==0)return;
             foreach(var lab in labs){
                 if(!lab.isEnabled||!lab.Converter)continue;
-                string prefix=v.vesselName+" · 前台 "+lab.storedScience.ToString("0.0")+(lab.Converter.IsActivated?"  ":" · 停研  ");
+                string prefix=v.vesselName+" · 前台\n"+Label(lab.part.partInfo,lab.storedScience,lab.Converter.scienceCap,lab.Converter.IsActivated);
                 string why=Blocked(v,lab.storedScience,lab.Converter.scienceCap);
                 if(why!=null){rows.Add(prefix+why);continue;}
                 var ev=lab.Events["TransmitScience"];
@@ -63,7 +86,7 @@ public sealed partial class Relay:MonoBehaviour {
             return;
         }
         var pv=v.protoVessel;
-        if(pv==null||!pv.protoPartSnapshots.Any(p=>p.modules.Any(m=>m.moduleName==Lab)))return;
+        if(pv==null||!pv.protoPartSnapshots.Any(p=>p.modules.Any(m=>labTypes.Contains(m.moduleName))))return;
         string title=v.vesselName+" · 后台 ";
         if(!background||!run){rows.Add(title+"暂停");return;}
         var brp=v.FindVesselModuleImplementing<BackgroundResourceProcessor>();
@@ -76,12 +99,12 @@ public sealed partial class Relay:MonoBehaviour {
             if(stock.ResourceName!="BRPScience")continue;
             found=true;
             var part=pv.protoPartSnapshots.FirstOrDefault(p=>p.flightID==stock.FlightId);
-            bool active=part!=null && part.modules.Any(m=>m.moduleName=="ModuleScienceConverter"&&m.moduleValues.GetValue("IsActivated")=="True");
-            string prefix=title+stock.Amount.ToString("0.0")+(active?"  ":" · 停研  ");
+            bool active=part!=null && part.modules.Any(m=>converterTypes.Contains(m.moduleName)&&m.moduleValues.GetValue("IsActivated")=="True");
+            string prefix=title+"\n"+Label(part==null?null:part.partInfo,stock.Amount,stock.MaxAmount,active);
             string why=Blocked(v,stock.Amount,stock.MaxAmount);
             if(why!=null){rows.Add(prefix+why);continue;}
             if(part==null||!stock.ModuleId.HasValue){rows.Add(prefix+"实验室未匹配");continue;}
-            var module=part.modules.FirstOrDefault(m=>m.moduleName==Lab&&m.moduleValues.GetValue("persistentId")==stock.ModuleId.Value.ToString(Inv));
+            var module=part.modules.FirstOrDefault(m=>labTypes.Contains(m.moduleName)&&m.moduleValues.GetValue("persistentId")==stock.ModuleId.Value.ToString(Inv));
             double old;
             if(module==null||module.moduleValues.GetValue("isEnabled")=="False"||!double.TryParse(module.moduleValues.GetValue("storedScience"),NumberStyles.Float,Inv,out old)||
               !Budget.Consistent(stock.Amount,stock.OriginalAmount,old)){rows.Add(prefix+"等待实验室同步");continue;}

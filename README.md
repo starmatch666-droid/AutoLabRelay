@@ -20,8 +20,33 @@ Build on Windows via Source/build.ps1 -Game <KSP directory>. Run Tests/test.ps1 
 
 支持使用原版实验室模块的 MPL-LG-2、SSPX PXL-2 和 HT-240-L。停研时可发送已有成果，插件不自动开工或添加实验数据。已通过编译及离线模拟，实际游戏中的高速时间加速和场景切换仍待验证。
 
+## Laboratory discovery / 实验室识别
+
+Use the 型号 button to see detected laboratory prefabs and capacities, including locked parts. The status list now identifies the part and vessel. Derived lab classes need the standard storedScience field and BRPScience records for unloaded transfers. A custom research system with its own currency or data format requires a separate adapter.
+
+点击「型号」可查看已识别的实验室及容量，包括尚未解锁的部件。载具列表同时显示实验室型号与库存。采用派生模块的实验室在后台回传时仍需标准 storedScience 字段和 BRPScience 库存。以下为本次安装环境中的配置扫描结果，未逐一进行飞行验证。
+
+| Example lab / 实验室 | Science cap / 科研点容量 |
+| --- | ---: |
+| PT-M100L 实验室模块 | 300 |
+| OV-100 载荷舱A型研究模块 | 500 |
+| OV-100 载荷舱B型研究模块 | 300 |
+| HT-100E "埃里克森" 实验室模块 | 400 |
+| HT-200L "命运号" 实验室模块 | 250 |
+| HT-310-A "Tomodachi" 实验室模块 | 1000 |
+| HT-240-L "汇编" 节点舱 | 500 |
+| Mk2 移动处理实验室MPL-SM | 500 |
+| Mk3移动处理实验室MPL-XLG | 1000 |
+| 移动处理实验室MPL-LG-2 | 500 |
+| SDV-X '克罗诺斯'可扩展重力环 | 500 |
+| PMA-4 '自然' 空间实验舱 | 400 |
+| PXL-2 '命运'号深空实验舱 | 500 |
+| SDV-6 '德尔福' 科学模块 | 500 |
+| MKS 'Ranger' 通信实验舱 | 250 |
+
 ## Downloads / 下载
 
 | Version | SHA-256 |
 | --- | --- |
+| [v1.1.0 ZIP](https://github.com/starmatch666-droid/AutoLabRelay/releases/download/v1.1.0/AutoLabRelay-v1.1.0.zip) | 51370d046fd0a15b71ae4dcec35e409f7d9cf7027e20edf7303ebf45e4053090 |
 | [v1.0.0 ZIP](https://github.com/starmatch666-droid/AutoLabRelay/releases/download/v1.0.0/AutoLabRelay-v1.0.0.zip) | 15bbfd34600d78f99b06ef3aec7a45db3a36f6555f821164e29d6ecc7d440b03 |

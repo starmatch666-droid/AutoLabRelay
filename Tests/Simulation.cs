@@ -35,8 +35,12 @@ class Vessel:UnityEngine.MonoBehaviour{
  public BackgroundResourceProcessor brp=new BackgroundResourceProcessor();
  public T FindVesselModuleImplementing<T>() where T:class{return brp as T;}
 }
-class Part:UnityEngine.MonoBehaviour{
- public Part partInfo{get{return this;}}public Part partPrefab{get{return this;}}
+class PartLoader{public static List<AvailablePart> LoadedPartsList=new List<AvailablePart>();}
+class AvailablePart:UnityEngine.MonoBehaviour{public string title="Lab";public Part partPrefab{get{return (Part)this;}}}
+class ModuleScienceConverter:Mod{public int scienceCap=300;}
+class CustomLab:ModuleScienceLab{}
+class Part:AvailablePart{
+ public AvailablePart partInfo{get{return this;}}
  public uint flightID=15;public List<Mod> modules=new List<Mod>();
  public List<T> FindModulesImplementing<T>(){return modules.OfType<T>().ToList();}
  public double ec=900;
@@ -102,7 +106,13 @@ public sealed partial class Relay{
  Assert(Budget.Batch(49.999,500,50,1000,1000,2,12,out bill)==0,"below");
  Assert(Budget.Batch(50,50,500,1000,1000,2,12,out bill)==50,"cap");
  Assert(Budget.Batch(double.NaN,500,50,1000,1000,2,12,out bill)==0,"nan");
- Console.WriteLine("PASS: background gates, restore, manual, foreground, thresholds, EC reserve, capacity and invalid values");
+ var remote=new CustomLab{moduleName="CustomLab"};remote.fields["persistentId"]="77";remote.fields["storedScience"]="0.25";
+ p.modules.Remove(l);p.modules.Add(remote);p.modules.Add(new ModuleScienceConverter());
+ PartLoader.LoadedPartsList.Add(p);r.Discover();r.Discover();
+ Assert(r.catalog.Count==1&&r.labTypes.Contains("CustomLab"),"discovery");
+ v.loaded=false;s.Amount=12.25;r.Check(v);r.Check(v);
+ Assert(rd.points==184&&s.Amount==0.25,"derived lab with BRP");
+ Console.WriteLine("PASS: discovery, derived lab, background gates, restore, manual, foreground, thresholds, EC reserve, capacity and invalid values");
  }
 }
 }

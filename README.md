@@ -50,3 +50,11 @@ Use the 型号 button to see detected laboratory prefabs and capacities, includi
 | --- | --- |
 | [v1.1.0 ZIP](https://github.com/starmatch666-droid/AutoLabRelay/releases/download/v1.1.0/AutoLabRelay-v1.1.0.zip) | 51370d046fd0a15b71ae4dcec35e409f7d9cf7027e20edf7303ebf45e4053090 |
 | [v1.0.0 ZIP](https://github.com/starmatch666-droid/AutoLabRelay/releases/download/v1.0.0/AutoLabRelay-v1.0.0.zip) | 15bbfd34600d78f99b06ef3aec7a45db3a36f6555f821164e29d6ecc7d440b03 |
+
+## License / 许可
+
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
+
+Only original code, configuration and documentation by starmatch666-droid are covered. Third-party material, including upstream text, assets and dependencies, remains subject to its original terms.
+
+仅适用于本项目作者的原创代码、配置和文档。第三方内容沿用原许可。
